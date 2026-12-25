@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="sxk" />
+  <title>极光工坊 — 纵横前端工具导航与效率矩阵 · by sxk</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-base: #060010;
+      --bg-surface: rgba(16, 12, 28, 0.74);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --accent-1: #a855f7;
+      --accent-2: #6366f1;
+      --accent-3: #38bdf8;
+      --accent-rgb: 168, 85, 247;
+      --accent-hex: #c084fc;
+    }
+
+    [data-palette="cyan"] {
+      --bg-base: #030912;
+      --bg-surface: rgba(9, 20, 34, 0.76);
+      --accent-1: #22d3ee;
+      --accent-2: #3b82f6;
+      --accent-3: #34d399;
+      --accent-rgb: 34, 211, 238;
+      --accent-hex: #67e8f9;
+    }
+
+    [data-palette="mono"] {
+      --bg-base: #070709;
+      --bg-surface: rgba(18, 18, 22, 0.80);
+      --accent-1: #e4e4e7;
+      --accent-2: #a1a1aa;
+      --accent-3: #71717a;
+      --accent-rgb: 228, 228, 231;
+      --accent-hex: #f4f4f5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-base);
+      color: #f4f4f5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.5s ease;
+    }
+
+    /* 悬浮毛玻璃胶囊导航 */
+    .floating-nav {
+      background: rgba(10, 6, 20, 0.65);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* 金属扫光文字 */
+    .shiny-text {
+      background: linear-gradient(
+        110deg,
+        rgba(255, 255, 255, 0.58) 35%,
+        #ffffff 50%,
+        rgba(255, 255, 255, 0.58) 65%
+      );
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shineSweep 3.8s linear infinite;
+    }
+
+    @keyframes shineSweep {
+      0% { background-position: 120% 0; }
+      100% { background-position: -120% 0; }
+    }
+
+    /* 模糊渐显标题 */
+    .blur-word {
+      display: inline-block;
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(14px);
+      animation: blurReveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes blurReveal {
+      to {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+      }
+    }
+
+    /* 流光旋转边框按钮 */
+    .star-border-wrap {
+      position: relative;
+      display: inline-flex;
+      padding: 1.5px;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .star-border-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -150%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent 270deg,
+        var(--accent-1) 315deg,
+        #ffffff 345deg,
+        transparent 360deg
+      );
+      animation: spinBorder 3.6s linear infinite;
+    }
+
+    @keyframes spinBorder {
+      to { transform: rotate(360deg); }
+    }
+
+    .star-border-inner {
+      position: relative;
+      z-index: 1;
+      border-radius: 9999px;
+      background: #0d081a;
+      transition: background-color 0.25s ease;
+    }
+
+    .star-border-wrap:hover .star-border-inner {
+      background: #170f2b;
+    }
+
+    /* 聚光灯 + 3D 视差倾斜卡片 */
+    .rb-card {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.25s ease, transform 0.18s ease-out, box-shadow 0.25s ease;
+      transform-style: preserve-3d;
+      overflow: hidden;
+    }
+
+    .rb-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        380px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(var(--accent-rgb), 0.22),
+        transparent 62%
+      );
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+    }
+
+    .rb-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 20px 50px -20px rgba(var(--accent-rgb), 0.28);
+    }
+
+    .rb-card:hover::before {
+      opacity: 1;
+    }
+
+    .accent-text { color: var(--accent-hex); }
+    .accent-bg { background-color: rgba(var(--accent-rgb), 0.16); }
+    .accent-dot {
+      background-color: var(--accent-hex);
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.9);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #060010; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 3px; }
+  </style>
+</head>
+<body class="font-sans selection:bg-purple-500/30 selection:text-white" data-palette="violet">
+
+  <!-- 全屏动态画布背景 -->
+  <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+  <div class="fixed inset-0 pointer-events-none z-0" style="background: radial-gradient(ellipse 85% 60% at 50% 0%, transparent 20%, var(--bg-base) 92%);"></div>
+
+  <!-- 悬浮胶囊导航栏 -->
+  <header class="fixed top-4 inset-x-0 z-40 px-4">
+    <div class="floating-nav max-w-4xl mx-auto px-4 py-2 rounded-full flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0 group">
+        <span class="w-7 h-7 rounded-full flex items-center justify-center bg-white/10 border border-white/15 group-hover:scale-105 transition-transform">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="currentColor" class="accent-text"/>
+          </svg>
+        </span>
+        <span class="text-sm font-semibold tracking-wide text-white">极光工坊</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-[13px] text-zinc-300/85">
+        <a href="#playground" class="hover:text-white transition-colors">氛围调节</a>
+        <a href="#bento" class="hover:text-white transition-colors">工具生态</a>
+        <a href="#showcase" class="hover:text-white transition-colors">精选工具库</a>
+        <a href="#deploy" class="hover:text-white transition-colors">轻量部署</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openCmdBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs text-zinc-200 transition-colors">
+          <i data-lucide="search" class="w-3.5 h-3.5 accent-text"></i>
+          <span>搜索工具</span>
+        </button>
+        <button id="mobileMenuBtn" type="button" class="md:hidden p-1.5 rounded-full text-zinc-300 hover:bg-white/10" aria-label="打开菜单">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 移动端菜单 -->
+    <div id="mobileMenu" class="hidden md:hidden max-w-4xl mx-auto mt-2 rounded-2xl floating-nav px-5 py-3 space-y-2 text-sm text-zinc-200">
+      <a href="#playground" class="mobile-link block py-1.5 hover:text-white">氛围调节</a>
+      <a href="#bento" class="mobile-link block py-1.5 hover:text-white">工具生态</a>
+      <a href="#showcase" class="mobile-link block py-1.5 hover:text-white">精选工具库</a>
+      <a href="#deploy" class="mobile-link block py-1.5 hover:text-white">轻量部署</a>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10 pt-32 pb-24">
+    <!-- 首屏 Hero -->
+    <section class="max-w-5xl mx-auto px-5 text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.12] mb-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+        <span class="w-1.5 h-1.5 rounded-full accent-dot"></span>
+        <span class="text-xs font-medium shiny-text tracking-wide">精选前端开发与设计工具 · 作者 sxk</span>
+      </div>
+
+      <h1 id="heroHeadline" class="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.15] text-white max-w-3xl mx-auto">
+        <!-- 由 JS 渲染模糊渐显标题 -->
+      </h1>
+
+      <p class="mt-6 text-sm sm:text-base text-zinc-400 max-w-xl mx-auto leading-relaxed">
+        把好用的前端动效库、界面组件、构建框架与设计灵感一站收齐。全站纯静态单文件实现，轻量省内存，打开即查即用。
+      </p>
+
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+        <div class="star-border-wrap">
+          <a href="#showcase" class="star-border-inner inline-flex items-center gap-2 px-6 py-2.5 text-sm font-medium text-white">
+            <i data-lucide="compass" class="w-4 h-4 accent-text"></i>
+            <span>直达精选工具库</span>
+          </a>
+        </div>
+        <button id="replayTextBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-sm text-zinc-200 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>重播入场动效</span>
+        </button>
+      </div>
+
+      <!-- 氛围调节与状态条 -->
+      <div id="playground" class="mt-16 rb-card rounded-3xl p-5 sm:p-7 text-left">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div>
+            <div class="flex items-center gap-2 text-xs tracking-wider accent-text font-medium">
+              <span class="w-1.5 h-1.5 rounded-full accent-dot"></span>
+              <span>实时背景与主题调节</span>
+            </div>
+            <h2 class="mt-1.5 text-lg sm:text-xl font-semibold text-white">切换你顺眼的浏览氛围</h2>
+            <p class="mt-1 text-xs sm:text-sm text-zinc-400">支持三种动态背景与三套暗黑配色，随时切换不影响浏览工具。</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="inline-flex p-1 rounded-full bg-black/40 border border-white/[0.09]" id="bgModeTabs">
+              <button type="button" data-bg-mode="aurora" class="bg-mode-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/15 text-white transition-colors">极光流体</button>
+              <button type="button" data-bg-mode="particles" class="bg-mode-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition-colors">星尘连线</button>
+              <button type="button" data-bg-mode="waves" class="bg-mode-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition-colors">声波网格</button>
+            </div>
+
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 border border-white/[0.09]">
+              <button type="button" data-set-palette="violet" class="palette-btn flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-white text-xs transition-colors">
+                <span class="w-2 h-2 rounded-full bg-purple-400"></span>极光紫
+              </button>
+              <button type="button" data-set-palette="cyan" class="palette-btn flex items-center gap-1.5 px-2.5 py-1 rounded-full text-zinc-400 hover:text-white text-xs transition-colors">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>赛博青
+              </button>
+              <button type="button" data-set-palette="mono" class="palette-btn flex items-center gap-1.5 px-2.5 py-1 rounded-full text-zinc-400 hover:text-white text-xs transition-colors">
+                <span class="w-2 h-2 rounded-full bg-zinc-200"></span>冷冽银
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-white/[0.08] grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-2xl bg-white/[0.025] border border-white/[0.06] flex items-center justify-between">
+            <div>
+              <div class="text-xs text-zinc-500">收录前端工具</div>
+              <div class="text-sm font-medium text-zinc-100 mt-0.5">16 款高频精选</div>
+            </div>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full accent-bg accent-text">四大分类</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/[0.025] border border-white/[0.06] flex items-center justify-between">
+            <div>
+              <div class="text-xs text-zinc-500">已收藏工具</div>
+              <div class="text-sm font-medium text-zinc-100 mt-0.5"><span id="favCountText">0</span> 款常用工具</div>
+            </div>
+            <button id="filterFavBtn" type="button" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-zinc-200 transition-colors">查看收藏</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/[0.025] border border-white/[0.06] flex items-center justify-between">
+            <div>
+              <div class="text-xs text-zinc-500">站点体积</div>
+              <div class="text-sm font-medium text-zinc-100 mt-0.5">单文件约 30 KB</div>
+            </div>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">零后端依赖</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 前端工具生态概览 (便当盒 3D 卡片) -->
+    <section id="bento" class="max-w-5xl mx-auto px-5 mt-28 reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <div class="text-xs tracking-wider accent-text font-medium mb-2">四大核心板块</div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">从找灵感到上线，一页全覆盖</h2>
+        </div>
+        <p class="text-sm text-zinc-400 max-w-md">
+          把前端开发最常卡壳的四个环节拆解清楚，鼠标移到卡片上可感受光影景深。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
+        <div class="rb-card tilt-card md:col-span-3 rounded-3xl p-6 flex flex-col justify-between min-h-[205px]">
+          <div>
+            <div class="w-10 h-10 rounded-xl accent-bg border border-white/10 flex items-center justify-center mb-4">
+              <i data-lucide="sparkles" class="w-5 h-5 accent-text"></i>
+            </div>
+            <h3 class="text-base font-semibold text-white">动效与视觉组件</h3>
+            <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+              收录 React Bits、Magic UI、GSAP 等高颜值动效库，直接复用成熟的光影背景、滚动叙事与微交互代码。
+            </p>
+          </div>
+          <div class="mt-5 text-xs text-zinc-500">适合快速提升页面“高级感”</div>
+        </div>
+
+        <div class="rb-card tilt-card md:col-span-3 rounded-3xl p-6 flex flex-col justify-between min-h-[205px]">
+          <div>
+            <div class="w-10 h-10 rounded-xl accent-bg border border-white/10 flex items-center justify-center mb-4">
+              <i data-lucide="palette" class="w-5 h-5 accent-text"></i>
+            </div>
+            <h3 class="text-base font-semibold text-white">界面样式与图标库</h3>
+            <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+              汇集 Tailwind CSS、Shadcn UI、Lucide 图标与配色神器，告别从零手写繁琐样式表，保持视觉统一。
+            </p>
+          </div>
+          <div class="mt-5 text-xs text-zinc-500">开发效率与视觉克制兼得</div>
+        </div>
+
+        <div class="rb-card tilt-card md:col-span-2 rounded-3xl p-6 flex flex-col justify-between min-h-[185px]">
+          <div>
+            <h3 class="text-base font-semibold text-white">轻量框架与托管</h3>
+            <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+              涵盖 Astro、Vite 与免费静态托管平台，让小服务器也能轻松跑出毫秒级首屏。
+            </p>
+          </div>
+          <div class="mt-4 flex items-center gap-1.5 text-xs accent-text">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+            <span>极速构建与上线</span>
+          </div>
+        </div>
+
+        <div class="rb-card tilt-card md:col-span-2 rounded-3xl p-6 flex flex-col justify-between min-h-[185px]">
+          <div>
+            <h3 class="text-base font-semibold text-white">快捷模糊搜索</h3>
+            <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+              输入工具名、中文用途或关键词即可秒速定位，支持键盘快捷键随时唤起。
+            </p>
+          </div>
+          <div class="mt-4">
+            <button id="bentoCmdBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.12] text-xs text-zinc-200 transition-colors">
+              打开快捷搜索
+            </button>
+          </div>
+        </div>
+
+        <div class="rb-card tilt-card md:col-span-2 rounded-3xl p-6 flex flex-col justify-between min-h-[185px]">
+          <div>
+            <h3 class="text-base font-semibold text-white">本地收藏夹</h3>
+            <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+              点击任意工具卡片右上角的星标即可收藏，自动保存在浏览器本地，下次打开仍在。
+            </p>
+          </div>
+          <div class="mt-4 text-xs text-zinc-500">免登录 · 浏览器本地记忆</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 精选前端工具库 -->
+    <section id="showcase" class="max-w-5xl mx-auto px-5 mt-28 reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="text-xs tracking-wider accent-text font-medium mb-2">精选前端工具库</div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">按分类探索，点击查看详情与官网</h2>
+        </div>
+
+        <!-- 分类筛选标签 -->
+        <div class="inline-flex flex-wrap p-1 rounded-full bg-white/[0.04] border border-white/[0.1] self-start md:self-auto gap-0.5" id="scenarioTabs">
+          <button type="button" data-scenario="motion" class="scenario-tab px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/15 text-white transition-colors">动效组件</button>
+          <button type="button" data-scenario="ui" class="scenario-tab px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition-colors">界面与图标</button>
+          <button type="button" data-scenario="build" class="scenario-tab px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition-colors">框架与部署</button>
+          <button type="button" data-scenario="inspo" class="scenario-tab px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition-colors">设计灵感</button>
+          <button type="button" data-scenario="favorites" class="scenario-tab px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white transition-colors">我的收藏</button>
+        </div>
+      </div>
+
+      <!-- 工具卡片列表 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="scenarioGrid">
+        <!-- 由 JS 动态渲染 -->
+      </div>
+    </section>
+
+    <!-- 轻量部署指南 -->
+    <section id="deploy" class="max-w-5xl mx-auto px-5 mt-28 reveal">
+      <div class="rb-card rounded-3xl overflow-hidden">
+        <div class="p-6 sm:p-8 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs tracking-wider accent-text font-medium mb-1">轻量服务器上线</div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">单个网页文件，三行配置即可部署</h2>
+          </div>
+          <div class="inline-flex p-1 rounded-full bg-black/40 border border-white/[0.09] self-start sm:self-auto" id="deployTabs">
+            <button type="button" data-deploy="nginx" class="deploy-tab px-3.5 py-1 rounded-full text-xs bg-white/15 text-white transition-colors">Nginx</button>
+            <button type="button" data-deploy="caddy" class="deploy-tab px-3.5 py-1 rounded-full text-xs text-zinc-400 hover:text-white transition-colors">Caddy</button>
+            <button type="button" data-deploy="pages" class="deploy-tab px-3.5 py-1 rounded-full text-xs text-zinc-400 hover:text-white transition-colors">免服务器托管</button>
+          </div>
+        </div>
+        <div class="p-6 sm:p-8 relative bg-black/30">
+          <button id="copyDeployBtn" type="button" class="absolute top-5 right-5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.12] text-xs text-zinc-200 transition-colors">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>复制配置</span>
+          </button>
+          <pre class="font-mono text-xs sm:text-[13px] leading-relaxed text-zinc-300 overflow-x-auto pr-28"><code id="deployCodeBlock"></code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="relative z-10 border-t border-white/[0.08] py-10">
+    <div class="max-w-5xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-zinc-300">极光工坊</span>
+        <span>·</span>
+        <span>纵横前端工具聚合站 · 作者：<strong class="text-zinc-200 font-medium">sxk</strong></span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="#top" class="hover:text-zinc-200 transition-colors">回到顶部</a>
+        <a href="#showcase" class="hover:text-zinc-200 transition-colors">精选工具库</a>
+        <button id="footerCmdBtn" type="button" class="hover:text-zinc-200 transition-colors">快捷搜索</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 全局快捷搜索弹窗 -->
+  <div id="cmdModal" class="hidden fixed inset-0 z-50 flex items-start justify-center pt-[13vh] px-4 bg-black/75 backdrop-blur-md">
+    <div class="w-full max-w-lg rounded-2xl bg-[#100c1c] border border-white/[0.14] shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.08]">
+        <i data-lucide="search" class="w-4 h-4 accent-text"></i>
+        <input id="cmdInput" type="text" placeholder="输入工具名（如 图标、动效、Tailwind）或切换背景..." class="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none" autocomplete="off" />
+        <button id="closeCmdBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-white/[0.08] text-zinc-300 hover:text-white shrink-0">关闭</button>
+      </div>
+      <div id="cmdList" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- 工具详情弹窗 -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-3xl bg-[#100c1c] border border-white/[0.14] p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="detailTag" class="inline-block text-[11px] px-2.5 py-0.5 rounded-full accent-bg accent-text mb-2"></span>
+          <h3 id="detailTitle" class="text-lg font-semibold text-white"></h3>
+        </div>
+        <button id="closeDetailBtn" type="button" class="p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10" aria-label="关闭详情">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p id="detailDesc" class="mt-3 text-sm text-zinc-300 leading-relaxed"></p>
+      <div id="detailMeta" class="mt-5 pt-4 border-t border-white/[0.08] grid grid-cols-2 gap-3 text-xs"></div>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="copyUrlBtn" type="button" class="px-4 py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 text-xs font-medium transition-colors">
+          复制网址
+        </button>
+        <a id="visitUrlBtn" href="https://reactbits.dev" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-medium transition-colors">
+          <span>访问官网</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部轻提示 -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-full bg-[#151024] border border-white/[0.15] text-xs text-zinc-100 shadow-2xl flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full accent-dot"></span>
+      <span id="toastText">已更新</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ---------- 配色方案 ----------
+      const palettes = {
+        violet: { c1: [168, 85, 247], c2: [99, 102, 241], c3: [56, 189, 248], name: '极光紫' },
+        cyan:   { c1: [34, 211, 238], c2: [59, 130, 246], c3: [52, 211, 153], name: '赛博青' },
+        mono:   { c1: [228, 228, 231], c2: [161, 161, 170], c3: [113, 113, 122], name: '冷冽银' }
+      };
+
+      // ---------- 精选前端工具库数据 ----------
+      const toolsData = [
+        // 动效组件
+        {
+          id: 'react-bits', category: 'motion', tag: '动效组件库',
+          name: 'React Bits（暗黑光影动效）',
+          summary: '220+ 免费开源动效组件与流体背景，暗黑科技风与微交互的灵感宝库。',
+          detail: '涵盖文字拆分、极光流体背景、3D 卡片倾角、聚光灯边框等高颜值组件，支持一键复制代码，非常适合打造有记忆点的展示页。',
+          url: 'https://reactbits.dev',
+          k1: '上手难度', v1: '简单（复制即用）', k2: '费用说明', v2: '开源免费'
+        },
+        {
+          id: 'magic-ui', category: 'motion', tag: '落地页组件',
+          name: 'Magic UI（极简科技动效）',
+          summary: '专为高质感产品落地页打造的动效组件，自带流光边框、跑马灯与微动效。',
+          detail: '与 Tailwind CSS 和 Shadcn UI 深度契合，适合用来做软件官网、AI 工具发布页或极客风个人主页。',
+          url: 'https://magicui.design',
+          k1: '适用场景', v1: '产品落地页', k2: '费用说明', v2: '基础版免费开源'
+        },
+        {
+          id: 'gsap', category: 'motion', tag: '滚动动画引擎',
+          name: 'GSAP（专业级网页动画）',
+          summary: '前端领域最稳健的动画库，Apple 官网同款滚动时间轴动画的幕后功臣。',
+          detail: '通过 ScrollTrigger 插件可将页面滚动条与元素缩放、位移、切换精准绑定，性能流畅且兼容性极佳。',
+          url: 'https://gsap.com',
+          k1: '核心特长', v1: '滚动叙事动画', k2: '费用说明', v2: '免费使用'
+        },
+        {
+          id: 'lenis', category: 'motion', tag: '平滑滚动',
+          name: 'Lenis（丝滑惯性滚动）',
+          summary: '几行代码就能让网页拥有高级画册般的阻尼惯性滚动手感。',
+          detail: '体积极小、不破坏浏览器原生滚动行为，常与 GSAP 搭配使用，瞬间提升长页面的浏览高级感。',
+          url: 'https://lenis.darkroom.engineering',
+          k1: '文件体积', v1: '极其轻量', k2: '费用说明', v2: '开源免费'
+        },
+
+        // 界面与图标
+        {
+          id: 'tailwind', category: 'ui', tag: '原子化样式',
+          name: 'Tailwind CSS（现代样式框架）',
+          summary: '直接在 HTML 里写样式类名，告别反复切文件写 CSS 的繁琐流程。',
+          detail: '内置间距、圆角、暗黑模式与响应式断点规范，既可以配合工程化打包，也能像本页一样单文件直接引入。',
+          url: 'https://tailwindcss.com',
+          k1: '核心优势', v1: '排版规范统一', k2: '费用说明', v2: '开源免费'
+        },
+        {
+          id: 'shadcn', category: 'ui', tag: '组件源码库',
+          name: 'Shadcn UI（高颜值基础组件）',
+          summary: '不是黑盒依赖包，而是把设计精良的按钮、弹窗、菜单源码直接拷进项目。',
+          detail: '审美极其克制高级，默认暗黑模式质感出众，且所有组件代码完全归你掌控，方便随意魔改。',
+          url: 'https://ui.shadcn.com',
+          k1: '设计风格', v1: '极简现代', k2: '费用说明', v2: '开源免费'
+        },
+        {
+          id: 'lucide', category: 'ui', tag: '矢量图标库',
+          name: 'Lucide（极简线条图标）',
+          summary: '线条统一、边缘锐利的开源图标库，本页面所有小图标均来自这里。',
+          detail: '提供上千个常用开发、界面与导航图标，支持自定义线条粗细与颜色，清晰度远超传统图片图标。',
+          url: 'https://lucide.dev',
+          k1: '图标数量', v1: '1,500+ 图标', k2: '费用说明', v2: '开源免费'
+        },
+        {
+          id: 'coolors', category: 'ui', tag: '配色工具',
+          name: 'Coolors（一键配色生成器）',
+          summary: '按一下空格键就能生成和谐的高级配色方案，并支持对比度检查。',
+          detail: '做网页最怕颜色脏或刺眼，用它可以快速锁定主色、强调色与深色背景的舒适搭配比例。',
+          url: 'https://coolors.co',
+          k1: '适用场景', v1: '网页定调配色', k2: '费用说明', v2: '核心功能免费'
+        },
+
+        // 框架与部署
+        {
+          id: 'astro', category: 'build', tag: '静态建站框架',
+          name: 'Astro（极致轻量静态引擎）',
+          summary: '专为展示型网站和博客打造，默认输出零多余脚本的纯静态网页。',
+          detail: '既能享受组件化开发的便利，又能把最终产物压缩得极轻，非常契合轻量服务器与高加载速度要求。',
+          url: 'https://astro.build',
+          k1: '性能表现', v1: '纯静态极速', k2: '费用说明', v2: '开源免费'
+        },
+        {
+          id: 'vite', category: 'build', tag: '前端构建工具',
+          name: 'Vite（毫秒级开发构建）',
+          summary: '目前前端生态最主流的本地开发与打包工具，改代码瞬间热更新。',
+          detail: '支持原生 HTML、Vue、React 等各种技术栈，配置极简，一键即可生成可直接丢上服务器的静态文件夹。',
+          url: 'https://vite.dev',
+          k1: '核心特点', v1: '启动快、配置少', k2: '费用说明', v2: '开源免费'
+        },
+        {
+          id: 'caddy', category: 'build', tag: '轻量 Web 服务',
+          name: 'Caddy（自动 HTTPS 服务器）',
+          summary: '比 Nginx 配置简单十倍的轻量服务器软件，自动申请并续期 SSL 证书。',
+          detail: '只需写 3 行配置文件就能把静态网页挂上域名并开启 HTTPS，内存占用极低，个人小服务器神器。',
+          url: 'https://caddyserver.com',
+          k1: '配置难度', v1: '三行搞定', k2: '费用说明', v2: '开源免费'
+        },
+        {
+          id: 'cf-pages', category: 'build', tag: '静态托管平台',
+          name: 'Cloudflare Pages（全球静态托管）',
+          summary: '不买服务器也能上线静态网页，上传文件夹或绑定 GitHub 自动部署。',
+          detail: '自带全球边缘节点加速与免费 HTTPS，非常适合托管像本页这样的纯静态工具导航站。',
+          url: 'https://pages.cloudflare.com',
+          k1: '运维成本', v1: '零服务器运维', k2: '费用说明', v2: '个人免费额度高'
+        },
+
+        // 设计灵感
+        {
+          id: 'godly', category: 'inspo', tag: '动效灵感库',
+          name: 'Godly（顶级网页动效画廊）',
+          summary: '用视频录屏展示全球最惊艳的网站动效，并直接标明所用字体与技术栈。',
+          detail: '找首屏创意、滚动转场与微交互灵感的绝佳去处，比只看静态截图直观得多。',
+          url: 'https://godly.website',
+          k1: '最大亮点', v1: '动态录屏预览', k2: '费用说明', v2: '免费浏览'
+        },
+        {
+          id: 'dark-design', category: 'inspo', tag: '暗黑风精选',
+          name: 'Dark.design（暗黑网页画廊）',
+          summary: '专门收录全球最具质感的暗黑模式网站，帮你精准拿捏暗色高级感。',
+          detail: '观察顶级站点如何用微弱边框、光晕和字体对比度让深色背景显得干净通透而非沉闷。',
+          url: 'https://www.dark.design',
+          k1: '风格聚焦', v1: '纯暗黑美学', k2: '费用说明', v2: '免费浏览'
+        },
+        {
+          id: 'awwwards', category: 'inspo', tag: '行业风向标',
+          name: 'Awwwards（网页设计大奖）',
+          summary: '全球创意网页设计的最高奖项平台，每天更新高质量获奖作品。',
+          detail: '适合拓展审美上限，支持按配色、行业、技术栈与交互元素进行筛选学习。',
+          url: 'https://www.awwwards.com',
+          k1: '内容定位', v1: '创意与艺术感', k2: '费用说明', v2: '免费浏览'
+        },
+        {
+          id: 'lapa-ninja', category: 'inspo', tag: '落地页合集',
+          name: 'Lapa Ninja（精选落地页截图）',
+          summary: '收录数千个成熟产品官网全屏长图，按模块快速参考页面结构。',
+          detail: '当你纠结首屏怎么排、特性卡片怎么摆、页脚放什么时，来这里翻一圈立刻有思路。',
+          url: 'https://www.lapa.ninja',
+          k1: '实用价值', v1: '参考布局结构', k2: '费用说明', v2: '免费浏览'
+        }
+      ];
+
+      const deployConfigs = {
+        nginx: `server {\n    listen 80;\n    server_name your-domain.com;\n    root /var/www/frontend-tools;\n    index index.html;\n\n    gzip on;\n    location / {\n        try_files $uri $uri/ /index.html;\n    }\n}`,
+        caddy: `your-domain.com {\n    root * /var/www/frontend-tools\n    encode zstd gzip\n    file_server\n}`,
+        pages: `# 免服务器托管：将本文件重命名为 index.html 放入一个文件夹\n# 直接拖入 Cloudflare Pages / Vercel / 腾讯云 EdgeOne Pages 即可上线\n\nnpx wrangler pages deploy ./dist --project-name frontend-tools`
+      };
+
+      // ---------- 状态 ----------
+      let currentPalette = 'violet';
+      let currentBgMode = 'aurora';
+      let currentCategory = 'motion';
+      let currentDeploy = 'nginx';
+      let activeDetailTool = null;
+      let favorites = new Set();
+      let toastTimer = null;
+      let animId = null;
+
+      // ---------- 提示与复制 ----------
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const text = document.getElementById('toastText');
+        if (!toast || !text) return;
+        text.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      function copyText(text, successMsg) {
+        const msg = successMsg || '已复制到剪贴板';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+        } else {
+          fallbackCopy(text, msg);
+        }
+      }
+
+      function fallbackCopy(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(msg); } catch (e) { showToast('请手动复制'); }
+        document.body.removeChild(ta);
+      }
+
+      function saveFavorites() {
+        try { localStorage.setItem('rb_fav_tools', JSON.stringify(Array.from(favorites))); } catch (e) {}
+        const el = document.getElementById('favCountText');
+        if (el) el.textContent = String(favorites.size);
+      }
+
+      // ---------- 首屏模糊渐显标题 ----------
+      function playBlurHeadline() {
+        const el = document.getElementById('heroHeadline');
+        if (!el) return;
+        const lines = [
+          ['纵横前端工具，', '一站高效直达'],
+          ['暗黑光影里的', '开发效率百宝箱']
+        ];
+        let delay = 0;
+        el.innerHTML = lines.map((line, lIdx) => {
+          const spans = line.map(chunk => {
+            const d = (delay++ * 0.11).toFixed(2);
+            const isHighlight = lIdx === 1 && chunk.includes('百宝箱');
+            return `<span class="blur-word ${isHighlight ? 'accent-text' : ''}" style="animation-delay:${d}s">${chunk}</span>`;
+          }).join('');
+          return `<span class="block">${spans}</span>`;
+        }).join('');
+      }
+
+      // ---------- 聚光灯与 3D 倾角 ----------
+      function bindInteractiveCards() {
+        document.querySelectorAll('.rb-card').forEach(card => {
+          if (card.dataset.cardBound) return;
+          card.dataset.cardBound = 'true';
+          const isTilt = card.classList.contains('tilt-card');
+          card.addEventListener('mousemove', e => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            card.style.setProperty('--mx', x + 'px');
+            card.style.setProperty('--my', y + 'px');
+            if (isTilt) {
+              const rx = ((y / rect.height) - 0.5) * -5;
+              const ry = ((x / rect.width) - 0.5) * 5;
+              card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+            }
+          });
+          if (isTilt) {
+            card.addEventListener('mouseleave', () => {
+              card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+            });
+          }
+        });
+      }
+
+      // ---------- Canvas 动态背景 ----------
+      const canvas = document.getElementById('bgCanvas');
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0, t = 0;
+      let particles = [];
+      let pointer = { x: -999, y: -999 };
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initParticles();
+      }
+
+      function initParticles() {
+        const count = Math.min(64, Math.floor((W * H) / 22000));
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.42,
+          vy: (Math.random() - 0.5) * 0.42,
+          r: Math.random() * 1.6 + 0.8
+        }));
+      }
+
+      function drawAurora(p) {
+        ctx.clearRect(0, 0, W, H);
+        const blobs = [
+          { x: W * (0.28 + Math.sin(t * 0.45) * 0.14), y: H * (0.16 + Math.cos(t * 0.35) * 0.08), r: Math.max(W, H) * 0.42, c: p.c1, a: 0.24 },
+          { x: W * (0.72 + Math.cos(t * 0.38) * 0.14), y: H * (0.20 + Math.sin(t * 0.42) * 0.09), r: Math.max(W, H) * 0.38, c: p.c2, a: 0.22 },
+          { x: W * (0.50 + Math.sin(t * 0.30) * 0.18), y: H * (0.06 + Math.cos(t * 0.50) * 0.06), r: Math.max(W, H) * 0.34, c: p.c3, a: 0.16 }
+        ];
+        ctx.globalCompositeOperation = 'screen';
+        blobs.forEach(b => {
+          const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+          g.addColorStop(0, `rgba(${b.c[0]},${b.c[1]},${b.c[2]},${b.a})`);
+          g.addColorStop(1, `rgba(${b.c[0]},${b.c[1]},${b.c[2]},0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      function drawParticles(p) {
+        ctx.clearRect(0, 0, W, H);
+        const maxDist = 135;
+        particles.forEach((pt, i) => {
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          if (pt.x < 0 || pt.x > W) pt.vx *= -1;
+          if (pt.y < 0 || pt.y > H) pt.vy *= -1;
+
+          ctx.fillStyle = `rgba(${p.c1[0]},${p.c1[1]},${p.c1[2]},0.75)`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const d = Math.hypot(pt.x - q.x, pt.y - q.y);
+            if (d < maxDist) {
+              const alpha = (1 - d / maxDist) * 0.22;
+              ctx.strokeStyle = `rgba(${p.c2[0]},${p.c2[1]},${p.c2[2]},${alpha})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(pt.x, pt.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.stroke();
+            }
+          }
+
+          const dp = Math.hypot(pt.x - pointer.x, pt.y - pointer.y);
+          if (dp < 160) {
+            ctx.strokeStyle = `rgba(${p.c3[0]},${p.c3[1]},${p.c3[2]},${(1 - dp / 160) * 0.38})`;
+            ctx.beginPath();
+            ctx.moveTo(pt.x, pt.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.stroke();
+          }
+        });
+      }
+
+      function drawWaves(p) {
+        ctx.clearRect(0, 0, W, H);
+        const lines = 7;
+        for (let i = 0; i < lines; i++) {
+          ctx.beginPath();
+          const baseY = H * 0.14 + i * 42;
+          for (let x = 0; x <= W; x += 24) {
+            const y = baseY + Math.sin(x * 0.0045 + t * 1.1 + i * 0.65) * 26 + Math.cos(x * 0.002 - t * 0.7) * 14;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          const alpha = 0.08 + (i / lines) * 0.18;
+          ctx.strokeStyle = i % 2 === 0
+            ? `rgba(${p.c1[0]},${p.c1[1]},${p.c1[2]},${alpha})`
+            : `rgba(${p.c3[0]},${p.c3[1]},${p.c3[2]},${alpha * 0.85})`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+
+      function loop() {
+        t += 0.014;
+        const p = palettes[currentPalette] || palettes.violet;
+        if (currentBgMode === 'aurora') drawAurora(p);
+        else if (currentBgMode === 'particles') drawParticles(p);
+        else drawWaves(p);
+        animId = requestAnimationFrame(loop);
+      }
+
+      // ---------- 切换器 ----------
+      function setPalette(key) {
+        if (!palettes[key]) return;
+        currentPalette = key;
+        document.body.setAttribute('data-palette', key);
+        try { localStorage.setItem('rb_palette', key); } catch (e) {}
+        document.querySelectorAll('.palette-btn').forEach(btn => {
+          const active = btn.dataset.setPalette === key;
+          btn.classList.toggle('bg-white/15', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-zinc-400', !active);
+        });
+        showToast('已切换配色：' + palettes[key].name);
+      }
+
+      function setBgMode(mode) {
+        currentBgMode = mode;
+        document.querySelectorAll('.bg-mode-btn').forEach(btn => {
+          const active = btn.dataset.bgMode === mode;
+          btn.classList.toggle('bg-white/15', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-zinc-400', !active);
+        });
+        const labels = { aurora: '极光流体', particles: '星尘连线', waves: '声波网格' };
+        showToast('背景模式：' + (labels[mode] || mode));
+      }
+
+      function renderTools(category) {
+        currentCategory = category;
+        const grid = document.getElementById('scenarioGrid');
+        if (!grid) return;
+
+        document.querySelectorAll('.scenario-tab').forEach(btn => {
+          const active = btn.dataset.scenario === category;
+          btn.classList.toggle('bg-white/15', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-zinc-400', !active);
+        });
+
+        const list = category === 'favorites'
+          ? toolsData.filter(item => favorites.has(item.id))
+          : toolsData.filter(item => item.category === category);
+
+        if (!list.length) {
+          grid.innerHTML = `
+            <div class="md:col-span-2 rb-card rounded-3xl p-10 text-center">
+              <p class="text-sm text-zinc-400">还没有收藏任何工具，点击其他分类中卡片右上角的星标即可加入收藏。</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = list.map(item => {
+          const isFav = favorites.has(item.id);
+          return `
+            <article class="rb-card tilt-card rounded-3xl p-6 flex flex-col justify-between min-h-[210px]">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3.5">
+                  <span class="text-[11px] px-2.5 py-0.5 rounded-full accent-bg accent-text">${item.tag}</span>
+                  <button type="button" data-toggle-fav="${item.id}" class="p-1.5 rounded-full hover:bg-white/10 transition-colors ${isFav ? 'accent-text' : 'text-zinc-500 hover:text-zinc-200'}" aria-label="收藏工具" title="${isFav ? '取消收藏' : '加入收藏'}">
+                    <i data-lucide="star" class="w-4 h-4 ${isFav ? 'fill-current' : ''}"></i>
+                  </button>
+                </div>
+                <h3 class="text-base font-semibold text-white">${item.name}</h3>
+                <p class="mt-2 text-sm text-zinc-400 leading-relaxed">${item.summary}</p>
+              </div>
+              <div class="mt-5 pt-4 border-t border-white/[0.07] flex items-center justify-between gap-3">
+                <span class="text-xs text-zinc-500">${item.v2}</span>
+                <div class="flex items-center gap-3">
+                  <button type="button" data-open-detail="${item.id}" class="inline-flex items-center gap-1 text-xs text-zinc-200 hover:text-white transition-colors">
+                    <span>查看介绍</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 accent-text"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+        bindInteractiveCards();
+      }
+
+      function renderDeploy(key) {
+        currentDeploy = key;
+        document.getElementById('deployCodeBlock').textContent = deployConfigs[key] || '';
+        document.querySelectorAll('.deploy-tab').forEach(btn => {
+          const active = btn.dataset.deploy === key;
+          btn.classList.toggle('bg-white/15', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-zinc-400', !active);
+        });
+      }
+
+      // ---------- 快捷搜索面板 ----------
+      const staticCommands = [
+        { label: '切换背景：极光流体', kw: '极光 背景 流体', badge: '背景', run: () => setBgMode('aurora') },
+        { label: '切换背景：星尘连线', kw: '星尘 粒子 背景', badge: '背景', run: () => setBgMode('particles') },
+        { label: '切换背景：声波网格', kw: '声波 网格 背景', badge: '背景', run: () => setBgMode('waves') },
+        { label: '切换配色：极光紫', kw: '紫 配色 主题', badge: '配色', run: () => setPalette('violet') },
+        { label: '切换配色：赛博青', kw: '青 蓝 配色 主题', badge: '配色', run: () => setPalette('cyan') },
+        { label: '切换配色：冷冽银', kw: '银 黑白 配色 主题', badge: '配色', run: () => setPalette('mono') },
+        { label: '复制当前服务器部署配置', kw: '部署 nginx caddy 复制', badge: '部署', run: () => copyText(deployConfigs[currentDeploy], '已复制部署配置') }
+      ];
+
+      function getAllCommands() {
+        const toolCmds = toolsData.map(tool => ({
+          label: tool.name,
+          kw: `${tool.name} ${tool.tag} ${tool.summary} ${tool.id}`,
+          badge: tool.tag,
+          run: () => openDetailById(tool.id)
+        }));
+        return [...toolCmds, ...staticCommands];
+      }
+
+      function openCmd() {
+        const m = document.getElementById('cmdModal');
+        const i = document.getElementById('cmdInput');
+        m.classList.remove('hidden');
+        i.value = '';
+        renderCmdList('');
+        setTimeout(() => i.focus(), 20);
+      }
+
+      function closeCmd() {
+        document.getElementById('cmdModal').classList.add('hidden');
+      }
+
+      let currentCmdItems = [];
+      function renderCmdList(q) {
+        const list = document.getElementById('cmdList');
+        const kw = q.trim().toLowerCase();
+        const all = getAllCommands();
+        currentCmdItems = all.filter(a => !kw || a.label.toLowerCase().includes(kw) || a.kw.toLowerCase().includes(kw));
+        if (!currentCmdItems.length) {
+          list.innerHTML = '<div class="py-6 text-center text-xs text-zinc-500">没有找到匹配的工具或操作</div>';
+          return;
+        }
+        list.innerHTML = currentCmdItems.map((a, idx) => `
+          <button type="button" data-cmd-idx="${idx}" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-zinc-200 hover:text-white hover:bg-white/[0.08] flex items-center justify-between gap-3 transition-colors">
+            <span class="truncate">${a.label}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.07] text-zinc-400 shrink-0">${a.badge}</span>
+          </button>
+        `).join('');
+      }
+
+      // ---------- 工具详情弹窗 ----------
+      function openDetailById(id) {
+        const item = toolsData.find(t => t.id === id);
+        if (!item) return;
+        activeDetailTool = item;
+        document.getElementById('detailTag').textContent = item.tag;
+        document.getElementById('detailTitle').textContent = item.name;
+        document.getElementById('detailDesc').textContent = item.detail;
+        document.getElementById('visitUrlBtn').href = item.url;
+        document.getElementById('detailMeta').innerHTML = `
+          <div class="p-3 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+            <div class="text-zinc-500 text-[11px]">${item.k1}</div>
+            <div class="text-zinc-100 mt-0.5 font-medium">${item.v1}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+            <div class="text-zinc-500 text-[11px]">${item.k2}</div>
+            <div class="text-zinc-100 mt-0.5 font-medium">${item.v2}</div>
+          </div>
+        `;
+        document.getElementById('detailModal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeDetail() {
+        document.getElementById('detailModal').classList.add('hidden');
+      }
+
+      // ---------- 初始化 ----------
+      document.addEventListener('DOMContentLoaded', () => {
+        if (window.lucide) lucide.createIcons();
+
+        try {
+          const savedPalette = localStorage.getItem('rb_palette');
+          if (savedPalette && palettes[savedPalette]) {
+            currentPalette = savedPalette;
+            document.body.setAttribute('data-palette', savedPalette);
+            document.querySelectorAll('.palette-btn').forEach(btn => {
+              const active = btn.dataset.setPalette === savedPalette;
+              btn.classList.toggle('bg-white/15', active);
+              btn.classList.toggle('text-white', active);
+              btn.classList.toggle('text-zinc-400', !active);
+            });
+          }
+          const savedFavs = JSON.parse(localStorage.getItem('rb_fav_tools') || '[]');
+          if (Array.isArray(savedFavs)) favorites = new Set(savedFavs);
+        } catch (e) {}
+
+        saveFavorites();
+        playBlurHeadline();
+        renderTools('motion');
+        renderDeploy('nginx');
+        bindInteractiveCards();
+
+        resizeCanvas();
+        if (animId) cancelAnimationFrame(animId);
+        loop();
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('mousemove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
+
+        // 滚动显现
+        const observer = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // 移动端菜单
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-link').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+        // 氛围与动效控制
+        document.getElementById('replayTextBtn').addEventListener('click', playBlurHeadline);
+        document.getElementById('bgModeTabs').addEventListener('click', e => {
+          const btn = e.target.closest('[data-bg-mode]');
+          if (btn) setBgMode(btn.dataset.bgMode);
+        });
+        document.querySelectorAll('[data-set-palette]').forEach(btn => {
+          btn.addEventListener('click', () => setPalette(btn.dataset.setPalette));
+        });
+
+        // 收藏快捷跳转
+        document.getElementById('filterFavBtn').addEventListener('click', () => {
+          renderTools('favorites');
+          document.getElementById('showcase').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 分类标签与卡片交互
+        document.getElementById('scenarioTabs').addEventListener('click', e => {
+          const btn = e.target.closest('[data-scenario]');
+          if (btn) renderTools(btn.dataset.scenario);
+        });
+        document.getElementById('scenarioGrid').addEventListener('click', e => {
+          const favBtn = e.target.closest('[data-toggle-fav]');
+          if (favBtn) {
+            const id = favBtn.dataset.toggleFav;
+            if (favorites.has(id)) {
+              favorites.delete(id);
+              showToast('已取消收藏');
+            } else {
+              favorites.add(id);
+              showToast('已加入收藏夹');
+            }
+            saveFavorites();
+            renderTools(currentCategory);
+            return;
+          }
+          const detailBtn = e.target.closest('[data-open-detail]');
+          if (detailBtn) openDetailById(detailBtn.dataset.openDetail);
+        });
+
+        // 部署标签与复制
+        document.getElementById('deployTabs').addEventListener('click', e => {
+          const btn = e.target.closest('[data-deploy]');
+          if (btn) renderDeploy(btn.dataset.deploy);
+        });
+        document.getElementById('copyDeployBtn').addEventListener('click', () => copyText(deployConfigs[currentDeploy], '已复制部署配置'));
+
+        // 快捷搜索弹窗
+        ['openCmdBtn', 'bentoCmdBtn', 'footerCmdBtn'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('click', openCmd);
+        });
+        document.getElementById('closeCmdBtn').addEventListener('click', closeCmd);
+        document.getElementById('cmdModal').addEventListener('click', e => { if (e.target.id === 'cmdModal') closeCmd(); });
+        document.getElementById('cmdInput').addEventListener('input', e => renderCmdList(e.target.value));
+        document.getElementById('cmdList').addEventListener('click', e => {
+          const btn = e.target.closest('[data-cmd-idx]');
+          if (btn) {
+            const act = currentCmdItems[Number(btn.dataset.cmdIdx)];
+            closeCmd();
+            if (act) act.run();
+          }
+        });
+
+        // 工具详情弹窗
+        document.getElementById('closeDetailBtn').addEventListener('click', closeDetail);
+        document.getElementById('copyUrlBtn').addEventListener('click', () => {
+          if (activeDetailTool) copyText(activeDetailTool.url, '已复制官网网址');
+        });
+        document.getElementById('detailModal').addEventListener('click', e => { if (e.target.id === 'detailModal') closeDetail(); });
+
+        // 全局快捷键
+        document.addEventListener('keydown', e => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (document.getElementById('cmdModal').classList.contains('hidden')) openCmd(); else closeCmd();
+          } else if (e.key === 'Escape') {
+            closeCmd();
+            closeDetail();
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
